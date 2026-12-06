@@ -11,13 +11,17 @@ RACE=
 mode=${1:?usage: tests/run.sh host|aarch64|qnx DIR}
 [ "$mode" = aarch64 ] && export QSL_TEST_QEMU=1 # some guest tests know qemu-user's limits
 fail=0
+# A test that hangs fails after ten minutes, with what it printed (where
+# the host has timeout(1); QNX does not).
+LIMIT=
+command -v timeout >/dev/null 2>&1 && LIMIT="timeout -k 10 600"
 
 # check NAME CODE PATTERNS CMD...: CMD must exit with CODE and print every
 # pattern (grep regexes separated by ';').
 check() {
     name=$1 want=$2 pats=$3
     shift 3
-    out=$("$@" 2>&1)
+    out=$($LIMIT "$@" 2>&1)
     code=$?
     got=$code
     old_ifs=$IFS
