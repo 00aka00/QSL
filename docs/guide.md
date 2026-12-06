@@ -48,12 +48,22 @@ You need:
 
 ## 2. Install QSL
 
-On your development machine:
+Download the archive from the
+[releases page](https://github.com/00aka00/QSL/releases) and copy the two
+programs to the target:
+
+```sh
+tar -xzf qsl-0.1.0-qnx8.0-aarch64le.tar.gz
+cd qsl-0.1.0-qnx8.0-aarch64le
+ssh root@target mkdir -p /data/qsl/bin
+scp qsl qsl-exec root@target:/data/qsl/bin/
+```
+
+Or build them yourself with QNX SDP 8.0:
 
 ```sh
 source ~/qnx800/qnxsdp-env.sh
 make qnx
-ssh root@target mkdir -p /data/qsl/bin
 scp build/qnx-aarch64le/qsl build/qnx-aarch64le/qsl-exec root@target:/data/qsl/bin/
 ```
 

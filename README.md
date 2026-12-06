@@ -1,7 +1,5 @@
 # QSL: QNX Subsystem for Linux
 
-[![test](https://github.com/00aka00/QSL/actions/workflows/test.yml/badge.svg)](https://github.com/00aka00/QSL/actions/workflows/test.yml)
-
 QSL runs Linux programs on QNX OS 8.0 as they are: no rebuild and no
 virtual machine. The CPU executes the Linux code directly, and QSL carries
 out each Linux system call with QNX services, the way WSL1 does on Windows.
@@ -43,6 +41,13 @@ figures.
   carried out.
 * [Development](docs/development.md): building, testing, the source tree.
 
+## Installing
+
+Prebuilt binaries are on the
+[releases page](https://github.com/00aka00/QSL/releases). Unpack the
+archive and copy `qsl` and `qsl-exec` to the same directory on the target.
+QSL needs no driver, service or change to the system image, and no root.
+
 ## Building
 
 On Linux with QNX SDP 8.0:
@@ -53,9 +58,6 @@ make qnx                    # build/qnx-aarch64le/qsl and qsl-exec
 make test                   # self-tests on Linux, aarch64 under qemu-user
 make test-qnx               # self-tests on a QNX target over ssh
 ```
-
-Copy `qsl` and `qsl-exec` to the same directory on the target. QSL needs
-no driver, service or change to the system image, and no root.
 
 ## Requirements
 
