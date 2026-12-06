@@ -10,6 +10,7 @@ D=/tmp/mounts-test.$$
 rm -rf $D && mkdir -p $D/a $D/b $D/c && echo hello > $D/a/f
 
 t "bind mount" sh -c "mount --bind $D/a $D/b && test \"\$(cat $D/b/f)\" = hello"
+t "seen by the shell that ran mount" sh -c "umount $D/b && mount --bind $D/a $D/b && test -f $D/b/f"
 t "listed in /proc/mounts" grep -q " $D/b " /proc/mounts
 t "tmpfs over it" sh -c "mount -t tmpfs tmpfs $D/b && test -z \"\$(ls $D/b)\" && echo x > $D/b/y && test -f $D/b/y"
 t "unmounting the tmpfs shows the bind again" sh -c "umount $D/b && test -f $D/b/f && ! test -e $D/b/y"

@@ -98,13 +98,16 @@ static struct ns_entry {
 } ns_tab[NS_SLOTS];
 static int ns_busy;
 static uint64_t *ns_gen; /* the shared count; NULL: remember nothing */
+static uint64_t *ns_mtabs; /* next to it: a count of the mount tables made */
 static int ns_fd = -1;   /* its shared memory, for the programs execve starts */
 
 static void ns_map(void)
 {
-    void *p = mmap(NULL, sizeof(uint64_t), PROT_READ | PROT_WRITE, MAP_SHARED, ns_fd, 0);
-    if (p != MAP_FAILED)
+    void *p = mmap(NULL, 2 * sizeof(uint64_t), PROT_READ | PROT_WRITE, MAP_SHARED, ns_fd, 0);
+    if (p != MAP_FAILED) {
         ns_gen = p;
+        ns_mtabs = ns_gen + 1;
+    }
 }
 
 static void ns_attach(void)
@@ -184,8 +187,11 @@ static void ns_put(const char *path, int kind, const char *target, uint64_t gen,
 /* ---- the guest's mounts -------------------------------------------------------
  * A mount namespace is a table in shared memory that all its processes use:
  * `mount` is a program of its own, and what it mounts stays after it ends.
- * A distribution starts with one named after its root, so every QSL
- * process in it shares it. unshare(CLONE_NEWNS) (unshare -m, bubblewrap)
+ * A distribution has one named after its root, so every QSL process in it
+ * shares it. It is made by the first mount, and a process that found none
+ * looks again when the count of tables made (next to the path cache's
+ * count) moves: a distribution nobody mounts in leaves nothing behind in
+ * /dev/shmem. unshare(CLONE_NEWNS) (unshare -m, bubblewrap)
  * and a change of root make a new one, an anonymous memory object whose
  * descriptor the processes started from then on inherit, through fork and
  * execve: it lives as long as a process of the namespace does, as on
@@ -215,6 +221,7 @@ static int mt_own;              /* not the distribution's: no other is attached 
 static int mt_fd = -1;          /* an anonymous namespace's memory object */
 static int mt_dist_fd = -1;     /* the distribution's: kept across execve, as the user may change */
 static uint64_t mt_seen = ~0ull;
+static uint64_t mt_looked = ~0ull; /* *ns_mtabs when the table was last looked for */
 static struct lx_mount *um;     /* this process's copy */
 static int um_n, um_cap;
 
@@ -267,8 +274,12 @@ static void mt_pull(void)
     mt_seen = mt->gen;
 }
 
+static void mt_attach(int create);
+
 static void mt_sync(void)
 {
+    if (!mt && !mt_own && ns_mtabs && __atomic_load_n(ns_mtabs, __ATOMIC_ACQUIRE) != mt_looked)
+        mt_attach(0);
     if (mt && __atomic_load_n(&mt->gen, __ATOMIC_ACQUIRE) != mt_seen) {
         mt_lock();
         mt_pull();
@@ -287,16 +298,21 @@ static void dist_name(char *name, size_t cap)
     snprintf(name, cap, "/qsl-mounts-2.%u.%016llx", (unsigned)lx_euid(), (unsigned long long)h);
 }
 
-/* The shared table of the distribution at the current root. Its
+/* The shared table of the distribution at the current root, made if
+ * `create` (or if no other process could tell this one it was made). Its
  * descriptor is not kept (each open one costs every fork and exit on
  * QNX), until the user is about to change: lx_path_keep_mounts. */
-static void mt_attach(void)
+static void mt_attach(int create)
 {
     if (mt || mt_own || !lx_proc.root_len)
         return;
+    if (!ns_mtabs)
+        create = 1;
+    else
+        mt_looked = __atomic_load_n(ns_mtabs, __ATOMIC_ACQUIRE); /* before the look: a table made after it moves the count */
     char name[64];
     dist_name(name, sizeof(name));
-    int fd = shm_open(name, O_RDWR | O_CREAT, 0600);
+    int fd = shm_open(name, O_RDWR | (create ? O_CREAT : 0), 0600);
     if (fd < 0)
         return;
     struct mtab *t = mt_map(fd);
@@ -305,6 +321,8 @@ static void mt_attach(void)
         return;
     mt = t;
     mt_seen = ~0ull;
+    if (create && ns_mtabs)
+        __atomic_add_fetch(ns_mtabs, 1, __ATOMIC_RELEASE);
     mt_sync();
 }
 
@@ -400,6 +418,7 @@ static int host_of(const char *g, char *out, size_t cap, int *ro)
  * (lx_mount_*), which end writes back. */
 void lx_mount_begin(void)
 {
+    mt_attach(1);
     if (mt) {
         mt_lock();
         mt_pull();
@@ -563,7 +582,7 @@ void lx_path_carry_in(int tag, const void *data, size_t len)
             mt_seen = ~0ull;
             mt_sync();
         } else {
-            mt_attach();
+            mt_attach(0);
         }
         return;
     }
@@ -602,7 +621,7 @@ void lx_path_init(const char *host_root)
     lx_proc.root_len = strlen(lx_proc.root);
     if (!ns_gen)
         ns_attach();
-    mt_attach();
+    mt_attach(0);
 
     /* The guest cwd follows the host cwd, so it survives execve. Outside
      * the root it is reached through the mount of the QNX root. */
@@ -630,13 +649,13 @@ void lx_path_resume(const char *host_root, const char *cwd, int names_fd)
     snprintf(lx_proc.root, sizeof(lx_proc.root), "%s", host_root);
     lx_proc.root_len = strlen(lx_proc.root);
     snprintf(lx_proc.cwd, sizeof(lx_proc.cwd), "%s", cwd);
-    mt_attach();
     if (names_fd >= 0) {
         ns_fd = names_fd;
         fcntl(ns_fd, F_SETFD, FD_CLOEXEC);
         lx_fd_set_internal(ns_fd);
         ns_map();
     }
+    mt_attach(0);
 }
 
 /* ---- resolution -------------------------------------------------------- */
