@@ -1,5 +1,7 @@
 # QSL: QNX Subsystem for Linux
 
+[![test](https://github.com/00aka00/QSL/actions/workflows/test.yml/badge.svg)](https://github.com/00aka00/QSL/actions/workflows/test.yml)
+
 QSL runs Linux programs on QNX OS 8.0 as they are: no rebuild and no
 virtual machine. The CPU executes the Linux code directly, and QSL carries
 out each Linux system call with QNX services, the way WSL1 does on Windows.
