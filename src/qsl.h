@@ -147,7 +147,7 @@ void lx_trace_carry(struct lx_carry *c);
 void lx_trace_carry_in(const void *data, size_t len);
 void lx_trace_exec_start(uintptr_t entry, uintptr_t sp);
 int lx_trace_is_tracer(void);
-int lx_trace_table(void);           /* some process uses ptrace (the table exists) */
+int lx_trace_table(void);           /* the ptrace table, made if missing (wait4 on the Linux test host) */
 long lx_trace_wait4(long *a, int host_opts, int (*status_of)(int), int *from_host); /* (rusage: the caller's) */
 long lx_trace_mem(int pid, uintptr_t addr, void *buf, size_t len, int write); /* bytes, or -errno */
 

@@ -1109,7 +1109,9 @@ static struct waker *my_waker(void)
     return NULL;
 }
 
-int lx_trace_table(void) { return attach(0) == 0; }
+/* The table, made if there is none yet: wait4 on a host without the runtime
+ * signal polls it, and a child may ask to be traced after the wait began. */
+int lx_trace_table(void) { return attach(1) == 0; }
 
 /* Does this process trace anything? */
 int lx_trace_is_tracer(void)

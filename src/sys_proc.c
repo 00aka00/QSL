@@ -1396,7 +1396,8 @@ long lx_sys_wait4(long *a)
 #endif
     /* A tracer: its tracees' stops and exits too (ptrace.c). The Linux
      * test host has no runtime signal to end a wait that a child's
-     * PTRACE_TRACEME would need to end, so it polls. */
+     * PTRACE_TRACEME would need to end, so it polls, from the first wait
+     * on (lx_trace_table makes the table). */
     struct rusage before;
     if (a[3])
         children_usage(&before);
