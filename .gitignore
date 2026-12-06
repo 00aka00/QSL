@@ -1,0 +1,6 @@
+build/
+*.o
+/qsl
+/qsl-*
+tests/guest/bin/
+*.kev

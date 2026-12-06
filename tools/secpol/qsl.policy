@@ -1,0 +1,40 @@
+# QSL: Linux programs in a QNX security policy type of their own.
+#
+# qsl-exec switches to the type the policy derives for "linux" from the
+# type it was started in (`qsl-exec -T TYPE` names one instead). A system
+# policy gives each type QSL is started from such a rule, and the ability
+# to switch; for ssh logins as root on an mkqnximage system:
+#
+#   derive_type user_root_t linux qsl_linux_t;
+#   allow user_root_t self:ability { settypeid:qsl_linux_t };
+#
+# tools/secpol/merge.sh adds these to a policy secpolgenerate wrote.
+#
+# The rules below were learned with secpolgenerate while QSL's test suite
+# ran (`make test-qnx`: files, processes, threads, signals, sockets, ptys,
+# events, System V IPC, real-time scheduling) and then cut back by hand:
+# priorities only up to 63 (QNX's unprivileged range; above it a Linux
+# program asking for SCHED_FIFO 99 must be refused, see demo/rtspin.c),
+# and connections only to the resource managers a distribution uses.
+# Everything else is denied by the kernel and procnto, whatever the guest
+# does and whatever qsl-exec's own checks say: no I/O privileges or
+# interrupts, no physical memory, no clock, no rebooting, no path-space
+# registration, no reaching into other processes, and no channel to the
+# system logger, the serial console, qconn or any other service.
+
+type qsl_linux_t;
+
+allow qsl_linux_t self:ability {
+    nonroot
+    fork
+    spawn
+    prot_exec
+    prot_write_and_exec
+    map_fixed
+    mem_lock
+    pgrp
+    sigev_thread
+    priority:1-63
+    channel_connect:devb_t,pipe_t,devc_pty_t,io_sock_t,mqueue_t,random_t,fsevmgr_t
+    network/jailroot
+};
