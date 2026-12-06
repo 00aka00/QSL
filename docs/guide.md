@@ -37,6 +37,7 @@ You need:
   them. Copy your development machine's bundle once:
 
   ```sh
+  ssh root@target mkdir -p /data/qsl/bin
   scp /etc/ssl/certs/ca-certificates.crt root@target:/data/qsl/
   ```
 
@@ -55,7 +56,6 @@ programs to the target:
 ```sh
 tar -xzf qsl-0.1.0-qnx8.0-aarch64le.tar.gz
 cd qsl-0.1.0-qnx8.0-aarch64le
-ssh root@target mkdir -p /data/qsl/bin
 scp qsl qsl-exec root@target:/data/qsl/bin/
 ```
 
@@ -164,12 +164,6 @@ qsl --export mine backup.tar
 Compressed archives need `gzip`, `xz`, `zstd` or `bzip2` on the QNX side.
 This is also how to move distributions to systems without a network.
 
-A static Linux program needs no distribution:
-
-```sh
-qsl-exec ./program args
-```
-
 ## 6. Running programs
 
 ```sh
@@ -195,6 +189,12 @@ under `/mnt/qnx`; a login shell starts in the user's home directory.
 Programs get a clean environment: `HOME`, `USER`, `SHELL`, the
 distribution's `PATH`, and your `TERM`, `COLORTERM`, `LANG`, `LC_ALL` and
 `TZ`. Pass anything else with `--env`.
+
+A static Linux program needs no distribution:
+
+```sh
+qsl-exec ./program args
+```
 
 ## 7. Services
 
@@ -338,7 +338,7 @@ qsl [-d NAME] [-u USER] -e PROGRAM [ARGS...]
 qsl --run NAME [ARGS...]
 qsl --install NAME | --install docker:IMAGE[:TAG] [--name NAME]
 qsl --import NAME TARBALL | --export NAME TARBALL
-qsl --list | --list-online | --set-default NAME | --unregister NAME
+qsl -l | --list | --list-online | --set-default NAME | --unregister NAME
 
 -d, --distribution NAME   use NAME instead of the default
 -u, --user USER           run as USER (as the distribution sees it)
@@ -349,7 +349,6 @@ qsl --list | --list-online | --set-default NAME | --unregister NAME
 -e, --exec                run PROGRAM directly, not through the shell
     --run NAME            run what a container image was made to run
 -v, --verbose             log what the runtime does (-vv: every system call)
--l, --list                list installed distributions
 
 QSL_HOME        where distributions live (default /data/qsl, or ~/.qsl)
 CURL_CA_BUNDLE  CA certificates for downloads

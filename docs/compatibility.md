@@ -23,6 +23,14 @@ Fedora (`dnf`), Rocky (`microdnf`), openSUSE (`zypper`), AlmaLinux, Amazon
 Linux, Kali; Java, Rust, PHP; images of PostgreSQL, MariaDB, Caddy,
 Traefik, Prometheus, Grafana, NATS, HAProxy, memcached, Deno and Bun.
 
+## Provided by the runtime
+
+Some kernel facilities have no QNX counterpart, and the runtime carries
+them out itself: ptrace (enough for `strace`), seccomp filters, io_uring
+and Linux AIO, pidfds, bind and tmpfs mounts, mount, user and time
+namespaces, ICMP echo sockets (`ping` for any user), file leases, System V
+IPC.
+
 ## Not available
 
 | Missing | Examples |
@@ -37,11 +45,6 @@ Traefik, Prometheus, Grafana, NATS, HAProxy, memcached, Deno and Bun.
 | Block-device file systems, overlayfs | ext4 images, loop devices |
 | SVE | programs fall back to NEON |
 | Setting interfaces or routes from Linux | configure the network on the QNX side |
-
-These are carried out by the runtime itself: ptrace (enough for
-`strace`), seccomp filters, io_uring and Linux AIO, pidfds, bind and tmpfs
-mounts, mount, user and time namespaces, ICMP echo sockets (`ping` for any
-user), file leases, System V IPC.
 
 ## Differences from Linux
 
