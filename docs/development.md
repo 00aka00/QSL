@@ -106,6 +106,10 @@ on Linux, natively.
 * `secpol.sh`: on a target with a security policy, a Linux program tries
   to set the clock, take FIFO 99, signal system processes and open the
   console, with and without the `qsl_linux_t` type.
+* `ai/detect.py`: an ordinary Linux Python program that finds the vehicles
+  in video frames with a YOLOX model on ONNX Runtime. Run it in a
+  distribution with `numpy` and `onnxruntime` installed from pip; its
+  header gives the arguments.
 
 ## Style
 

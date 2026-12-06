@@ -278,7 +278,8 @@ for safety paths.
 
 ## Prior art
 
-* [Alpine-on-QNX](https://github.com/Kapina-Dev/Alpine-on-QNX): 32-bit
-  ARM Linux programs on BlackBerry 10. QSL shares no code with it.
+* [qnx-subsystem-for-linux](https://github.com/Kapina-Dev/qnx-subsystem-for-linux)
+  (formerly Alpine-on-QNX): 32-bit ARM Linux programs on BlackBerry 10.
+  QSL shares no code with it.
 * WSL1, FreeBSD's Linuxulator, illumos LX zones: Linux ABI layers on other
   kernels.
